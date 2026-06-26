@@ -1,0 +1,76 @@
+import type { PlayerState, QuestState, RemotePlayerState, TileCoord } from "@nft-dnd/shared";
+import { generateWorld } from "@nft-dnd/worldgen";
+
+export type MemoryWorldState = ReturnType<typeof createMemoryWorldState>;
+
+export const createMemoryWorldState = () => {
+  const world = generateWorld("old-road-ruins", 96, 96);
+  const spawn = world.spawnPoints[0];
+  const player: PlayerState = {
+    id: "local-hero",
+    name: "Rook",
+    x: spawn.x,
+    y: spawn.y,
+    hp: 82,
+    maxHp: 100,
+    level: 4,
+    direction: "south"
+  };
+  const quest: QuestState = {
+    id: "clear-the-road",
+    title: "Clear the Old Road",
+    giver: "Old Mason",
+    description: "The old road to the ruins is unsafe. Clear the goblins and secure the camp path.",
+    objective: "Defeat the goblins",
+    status: "available",
+    progress: 0,
+    target: 3
+  };
+  const remotes = new Map<string, RemotePlayerState>();
+
+  const fakeRemote: RemotePlayerState = {
+    id: "remote-scout",
+    name: "Scout",
+    x: spawn.x + 4,
+    y: spawn.y - 3,
+    hp: 76,
+    maxHp: 90,
+    level: 3,
+    direction: "east",
+    color: "#61d6ff",
+    updatedAt: Date.now()
+  };
+
+  remotes.set(fakeRemote.id, fakeRemote);
+
+  return {
+    world,
+    player,
+    quest,
+    remotes,
+    setPlayerPosition(position: TileCoord) {
+      player.x = position.x;
+      player.y = position.y;
+      return player;
+    },
+    acceptQuest() {
+      quest.status = "active";
+      return quest;
+    },
+    setRemote(remote: RemotePlayerState) {
+      remotes.set(remote.id, remote);
+      return [...remotes.values()];
+    },
+    moveFakeRemote() {
+      const current = remotes.get(fakeRemote.id) ?? fakeRemote;
+      const next = {
+        ...current,
+        x: current.x + (current.x % 2 === 0 ? 1 : -1),
+        y: current.y + (current.y % 2 === 0 ? -1 : 1),
+        updatedAt: Date.now()
+      };
+      remotes.set(fakeRemote.id, next);
+      return next;
+    }
+  };
+};
