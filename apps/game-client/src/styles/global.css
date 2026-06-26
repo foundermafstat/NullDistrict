@@ -591,3 +591,10 @@ button {
 .wallet-panel strong {
   color: #9eeaff;
 }
+
+.wallet-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 12px;
+}

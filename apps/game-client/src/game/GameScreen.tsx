@@ -30,6 +30,10 @@ import {
   recordQuestEventOnServer,
   wsUrl
 } from "../api/gameApi";
+import { loadStellarConfig } from "../stellar/config";
+import { getContractStatus } from "../stellar/contracts";
+import { connectFreighter, type WalletStatus } from "../stellar/freighter";
+import { prepareStartRun, type StartRunResult } from "../stellar/tx";
 import { BottomActionBar } from "../ui/BottomActionBar";
 import { ChainFeed } from "../ui/ChainFeed";
 import { ChoiceModal } from "../ui/ChoiceModal";
@@ -76,6 +80,7 @@ type JoystickState = {
 const joystickRadius = 54;
 const joystickDeadZone = 8;
 const questRunStorageKey = "shadow-ledger-run";
+const stellarConfig = loadStellarConfig();
 
 const loadSavedQuestRun = () => {
   try {
@@ -129,6 +134,8 @@ export const GameScreen = () => {
   const [selectedNpc, setSelectedNpc] = useState<NpcState | null>(null);
   const [quest, setQuest] = useState<QuestState>(baseQuest);
   const [questRun, setQuestRun] = useState<ShadowLedgerRunState | null>(null);
+  const [wallet, setWallet] = useState<WalletStatus>({ state: "missing", label: "not connected" });
+  const [startRunResult, setStartRunResult] = useState<StartRunResult | null>(null);
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
   const [combat, setCombat] = useState<CombatState | null>(null);
   const [status, setStatus] = useState<HudStatus>({ fps: 0, chunkCount: 0, connection: "offline" });
@@ -191,6 +198,7 @@ export const GameScreen = () => {
 
   const objectByTile = useMemo(() => new Map(objects.map((object) => [tileKey(object), object])), [objects]);
   const activeScene = getSceneForPhase(questRun?.phase ?? "intro");
+  const contractStatus = getContractStatus(stellarConfig);
   const sceneQuest: QuestState = {
     ...quest,
     title: activeScene.title,
@@ -306,6 +314,14 @@ export const GameScreen = () => {
       exposureDelta: 5,
       payload: { phase: questRun?.phase ?? "intro" }
     });
+  };
+
+  const connectWallet = async () => {
+    setWallet(await connectFreighter(stellarConfig));
+  };
+
+  const startRun = () => {
+    setStartRunResult(prepareStartRun(stellarConfig, wallet, questRun));
   };
 
   const openChest = () => {
@@ -451,7 +467,17 @@ export const GameScreen = () => {
         />
       )}
       {activeSheet === "combat" && combat && <CombatSheet combat={combat} onAttack={attackEnemy} onClose={() => setActiveSheet(null)} />}
-      {activeSheet === "wallet" && <WalletSheet run={questRun} onClose={() => setActiveSheet(null)} />}
+      {activeSheet === "wallet" && (
+        <WalletSheet
+          run={questRun}
+          wallet={wallet}
+          contractStatus={contractStatus}
+          startRunResult={startRunResult}
+          onConnect={connectWallet}
+          onStartRun={startRun}
+          onClose={() => setActiveSheet(null)}
+        />
+      )}
     </MobileShell>
   );
 };
