@@ -15,12 +15,21 @@ import type {
   PlayerState,
   QuestState,
   RemotePlayerState,
+  ShadowLedgerRunState,
   TileCoord,
   WorldMap
 } from "@nft-dnd/shared";
-import { tileKey } from "@nft-dnd/shared";
+import { appendQuestEvent, createInitialShadowLedgerRun, tileKey } from "@nft-dnd/shared";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
-import { acceptQuestOnServer, loadPlayer, loadWorld, persistPlayerPosition, wsUrl } from "../api/gameApi";
+import {
+  acceptQuestOnServer,
+  loadPlayer,
+  loadQuestRun,
+  loadWorld,
+  persistPlayerPosition,
+  recordQuestEventOnServer,
+  wsUrl
+} from "../api/gameApi";
 import { BottomActionBar } from "../ui/BottomActionBar";
 import { CombatSheet } from "../ui/CombatSheet";
 import { DialogueSheet } from "../ui/DialogueSheet";
@@ -60,6 +69,16 @@ type JoystickState = {
 
 const joystickRadius = 54;
 const joystickDeadZone = 8;
+const questRunStorageKey = "shadow-ledger-run";
+
+const loadSavedQuestRun = () => {
+  try {
+    const value = window.localStorage.getItem(questRunStorageKey);
+    return value ? (JSON.parse(value) as ShadowLedgerRunState) : null;
+  } catch {
+    return null;
+  }
+};
 
 const getStagePoint = (element: HTMLElement, event: ReactPointerEvent) => {
   const rect = element.getBoundingClientRect();
@@ -103,6 +122,7 @@ export const GameScreen = () => {
   const [selectedObject, setSelectedObject] = useState<InteractiveObject | null>(null);
   const [selectedNpc, setSelectedNpc] = useState<NpcState | null>(null);
   const [quest, setQuest] = useState<QuestState>(baseQuest);
+  const [questRun, setQuestRun] = useState<ShadowLedgerRunState | null>(null);
   const [inventory, setInventory] = useState<InventoryItem[]>([]);
   const [combat, setCombat] = useState<CombatState | null>(null);
   const [status, setStatus] = useState<HudStatus>({ fps: 0, chunkCount: 0, connection: "offline" });
@@ -112,18 +132,24 @@ export const GameScreen = () => {
 
   useEffect(() => {
     let mounted = true;
-    Promise.all([loadWorld()]).then(async ([loadedWorld]) => {
+    Promise.all([loadWorld(), loadQuestRun()]).then(async ([loadedWorld, loadedQuestRun]) => {
       const loadedPlayer = await loadPlayer(loadedWorld);
       if (!mounted) return;
       setWorld(loadedWorld);
       setObjects(loadedWorld.objects);
       setPlayer(loadedPlayer);
+      setQuestRun(loadedQuestRun ?? loadSavedQuestRun() ?? createInitialShadowLedgerRun("shadow-ledger-001", loadedPlayer.id));
       playerRef.current = loadedPlayer;
     });
     return () => {
       mounted = false;
     };
   }, []);
+
+  useEffect(() => {
+    if (!questRun) return;
+    window.localStorage.setItem(questRunStorageKey, JSON.stringify(questRun));
+  }, [questRun]);
 
   useEffect(() => {
     if (!player) return;
@@ -167,6 +193,21 @@ export const GameScreen = () => {
       return next;
     });
     void persistPlayerPosition(tile);
+    void recordQuestEvent({ type: "PLAYER_MOVED", payload: { x: tile.x, y: tile.y } });
+  };
+
+  const recordQuestEvent = async (event: Parameters<typeof recordQuestEventOnServer>[0]) => {
+    const serverRun = await recordQuestEventOnServer(event);
+    setQuestRun((current) => {
+      if (serverRun) return serverRun;
+      if (!current) return current;
+      return appendQuestEvent(current, {
+        id: `local-event-${current.events.length + 1}`,
+        phase: current.phase,
+        createdAt: Date.now(),
+        ...event
+      });
+    });
   };
 
   const moveTo = (target: TileCoord, onComplete?: () => void) => {
@@ -229,6 +270,9 @@ export const GameScreen = () => {
   const acceptQuest = async () => {
     const serverQuest = await acceptQuestOnServer();
     setQuest(serverQuest ?? { ...quest, status: "active" });
+    const serverRun = await loadQuestRun();
+    if (serverRun) setQuestRun(serverRun);
+    else void recordQuestEvent({ type: "QUEST_ACCEPTED" });
     setActiveSheet("quest");
   };
 
@@ -326,6 +370,7 @@ export const GameScreen = () => {
         />
         <div className="debug-strip">
           <span>{status.selectedTile ?? "tap tile"}</span>
+          <span>{questRun?.phase ?? "intro"}</span>
           <span>{status.chunkCount} chunks</span>
           <span>{status.fps} fps</span>
         </div>

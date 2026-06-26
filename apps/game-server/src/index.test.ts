@@ -41,5 +41,24 @@ describe("game-server", () => {
     const { app } = makeServer();
     const response = await request(app).post("/api/quest/accept");
     expect(response.body.status).toBe("active");
+
+    const run = await request(app).get("/api/quest/run");
+    expect(run.body.phase).toBe("public_signal");
+    expect(run.body.runCommitment).toMatch(/^0x/);
+    expect(run.body.events[0].type).toBe("QUEST_ACCEPTED");
+  });
+
+  it("records Shadow Ledger quest events", async () => {
+    const { app } = makeServer();
+    await request(app).post("/api/quest/accept");
+    const response = await request(app).post("/api/quest/event").send({
+      type: "PUBLIC_REVEAL",
+      exposureDelta: 20,
+      payload: { gateId: "gate-k9" }
+    });
+
+    expect(response.body.phase).toBe("lyra_warning");
+    expect(response.body.exposure).toBe(20);
+    expect(response.body.events.at(-1).payload.gateId).toBe("gate-k9");
   });
 });

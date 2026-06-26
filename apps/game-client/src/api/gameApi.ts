@@ -1,4 +1,4 @@
-import type { PlayerState, QuestState, TileCoord, WorldMap } from "@nft-dnd/shared";
+import type { PlayerState, QuestEvent, QuestState, ShadowLedgerRunState, TileCoord, WorldMap } from "@nft-dnd/shared";
 import { generateWorld } from "@nft-dnd/worldgen";
 
 const API_BASE = import.meta.env.VITE_API_BASE ?? "http://127.0.0.1:4174";
@@ -52,6 +52,27 @@ export const persistPlayerPosition = async (position: TileCoord) => {
 export const acceptQuestOnServer = async (): Promise<QuestState | undefined> => {
   try {
     return await requestJson<QuestState>("/api/quest/accept", { method: "POST" });
+  } catch {
+    return undefined;
+  }
+};
+
+export const loadQuestRun = async (): Promise<ShadowLedgerRunState | undefined> => {
+  try {
+    return await requestJson<ShadowLedgerRunState>("/api/quest/run");
+  } catch {
+    return undefined;
+  }
+};
+
+export const recordQuestEventOnServer = async (
+  event: Pick<QuestEvent, "type" | "payload" | "exposureDelta">
+): Promise<ShadowLedgerRunState | undefined> => {
+  try {
+    return await requestJson<ShadowLedgerRunState>("/api/quest/event", {
+      method: "POST",
+      body: JSON.stringify(event)
+    });
   } catch {
     return undefined;
   }

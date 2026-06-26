@@ -1,9 +1,14 @@
 import { describe, expect, it } from "vitest";
 
 import {
+  appendQuestEvent,
+  createInitialShadowLedgerRun,
+  createRunCommitment,
   getExposureTier,
+  replayQuestEvents,
   toPublicRewardCommitment,
   toPublicWitnessCredential,
+  canTransitionQuestPhase,
   type SealedRewardCommitment,
   type SealedWitnessCredential
 } from "./quest";
@@ -64,5 +69,37 @@ describe("Shadow Ledger quest models", () => {
     expect(publicReward).toEqual(sealedReward.public);
     expect(JSON.stringify(publicReward)).not.toContain("rewardSalt");
     expect(JSON.stringify(publicReward)).not.toContain("rewardId");
+  });
+
+  it("allows only stepwise quest phase transitions", () => {
+    expect(canTransitionQuestPhase("intro", "public_signal")).toBe(true);
+    expect(canTransitionQuestPhase("intro", "badge_claim")).toBe(false);
+  });
+
+  it("replays quest events into phase and exposure state", () => {
+    const initial = createInitialShadowLedgerRun("shadow-ledger-001", "player-seed");
+    const accepted = appendQuestEvent(initial, {
+      id: "event-1",
+      type: "QUEST_ACCEPTED",
+      phase: initial.phase,
+      createdAt: 1
+    });
+    const revealed = appendQuestEvent(accepted, {
+      id: "event-2",
+      type: "PUBLIC_REVEAL",
+      phase: accepted.phase,
+      createdAt: 2,
+      exposureDelta: 20
+    });
+
+    expect(revealed.phase).toBe("lyra_warning");
+    expect(revealed.exposure).toBe(20);
+    expect(revealed.exposureTier).toBe("ghost");
+    expect(replayQuestEvents(initial, revealed.events)).toEqual(revealed);
+  });
+
+  it("creates deterministic run commitments from quest and player seed", () => {
+    expect(createRunCommitment("shadow-ledger-001", "seed-a")).toBe(createRunCommitment("shadow-ledger-001", "seed-a"));
+    expect(createRunCommitment("shadow-ledger-001", "seed-a")).not.toBe(createRunCommitment("shadow-ledger-001", "seed-b"));
   });
 });

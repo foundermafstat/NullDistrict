@@ -1,4 +1,12 @@
-import type { PlayerState, QuestState, RemotePlayerState, TileCoord } from "@nft-dnd/shared";
+import {
+  appendQuestEvent,
+  createInitialShadowLedgerRun,
+  type PlayerState,
+  type QuestEvent,
+  type QuestState,
+  type RemotePlayerState,
+  type TileCoord
+} from "@nft-dnd/shared";
 import { generateWorld } from "@nft-dnd/worldgen";
 
 export type MemoryWorldState = ReturnType<typeof createMemoryWorldState>;
@@ -26,6 +34,7 @@ export const createMemoryWorldState = () => {
     progress: 0,
     target: 3
   };
+  let questRun = createInitialShadowLedgerRun("shadow-ledger-001", `${player.id}:${world.seed}`);
   const remotes = new Map<string, RemotePlayerState>();
 
   const fakeRemote: RemotePlayerState = {
@@ -55,7 +64,25 @@ export const createMemoryWorldState = () => {
     },
     acceptQuest() {
       quest.status = "active";
+      questRun = appendQuestEvent(questRun, {
+        id: `event-${questRun.events.length + 1}`,
+        type: "QUEST_ACCEPTED",
+        phase: questRun.phase,
+        createdAt: Date.now()
+      });
       return quest;
+    },
+    getQuestRun() {
+      return questRun;
+    },
+    recordQuestEvent(event: Pick<QuestEvent, "type" | "payload" | "exposureDelta">) {
+      questRun = appendQuestEvent(questRun, {
+        id: `event-${questRun.events.length + 1}`,
+        phase: questRun.phase,
+        createdAt: Date.now(),
+        ...event
+      });
+      return questRun;
     },
     setRemote(remote: RemotePlayerState) {
       remotes.set(remote.id, remote);

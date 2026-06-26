@@ -33,6 +33,22 @@ export type QuestPhase =
   | "badge_claim"
   | "ending";
 
+export const QUEST_PHASES: QuestPhase[] = [
+  "intro",
+  "public_signal",
+  "lyra_warning",
+  "neon_clinic",
+  "stellar_anchor",
+  "witness_gate",
+  "blind_vault",
+  "final_proof",
+  "badge_claim",
+  "ending"
+];
+
+export const canTransitionQuestPhase = (from: QuestPhase, to: QuestPhase) =>
+  QUEST_PHASES.indexOf(to) <= QUEST_PHASES.indexOf(from) + 1;
+
 export type RevealProveMode = "reveal" | "prove";
 
 export type RevealProveChoice = {
@@ -121,4 +137,114 @@ export type QuestPublicInputs = {
   ending: BadgeMetadata["ending"];
   exposureTier: BadgeMetadata["exposureTier"];
   nullifier: HexString;
+};
+
+export type QuestEventType =
+  | "PLAYER_MOVED"
+  | "QUEST_ACCEPTED"
+  | "PUBLIC_REVEAL"
+  | "PROOF_GENERATED"
+  | "CONTRACT_CONFIRMED";
+
+export const QUEST_EVENT_TYPES: QuestEventType[] = [
+  "PLAYER_MOVED",
+  "QUEST_ACCEPTED",
+  "PUBLIC_REVEAL",
+  "PROOF_GENERATED",
+  "CONTRACT_CONFIRMED"
+];
+
+export const isQuestEventType = (value: unknown): value is QuestEventType =>
+  typeof value === "string" && QUEST_EVENT_TYPES.includes(value as QuestEventType);
+
+export type QuestEvent = {
+  id: string;
+  type: QuestEventType;
+  phase: QuestPhase;
+  createdAt: number;
+  exposureDelta?: number;
+  payload?: Record<string, string | number | boolean | null>;
+};
+
+export type ShadowLedgerRunState = {
+  questId: string;
+  phase: QuestPhase;
+  exposure: number;
+  exposureTier: ExposureTier;
+  playerSeed: string;
+  runCommitment: HexString;
+  transcriptHash: HexString;
+  events: QuestEvent[];
+};
+
+const stableHex = (input: string): HexString => {
+  const chunks: string[] = [];
+  for (let seed = 0; seed < 8; seed += 1) {
+    let hash = 0x811c9dc5 ^ seed;
+    for (let index = 0; index < input.length; index += 1) {
+      hash ^= input.charCodeAt(index);
+      hash = Math.imul(hash, 0x01000193);
+    }
+    chunks.push((hash >>> 0).toString(16).padStart(8, "0"));
+  }
+  return `0x${chunks.join("")}`;
+};
+
+export const createRunCommitment = (questId: string, playerSeed: string): HexString =>
+  stableHex(`${questId}:${playerSeed}`);
+
+export const createTranscriptHash = (events: QuestEvent[]): HexString =>
+  stableHex(JSON.stringify(events.map(({ id, type, phase, createdAt, exposureDelta, payload }) => ({
+    id,
+    type,
+    phase,
+    createdAt,
+    exposureDelta,
+    payload
+  }))));
+
+export const createInitialShadowLedgerRun = (
+  questId = "shadow-ledger-001",
+  playerSeed = "local-hero"
+): ShadowLedgerRunState => ({
+  questId,
+  phase: "intro",
+  exposure: 0,
+  exposureTier: "ghost",
+  playerSeed,
+  runCommitment: createRunCommitment(questId, playerSeed),
+  transcriptHash: createTranscriptHash([]),
+  events: []
+});
+
+const nextPhaseForEvent = (phase: QuestPhase, event: QuestEvent): QuestPhase => {
+  if (event.type === "QUEST_ACCEPTED" && phase === "intro") return "public_signal";
+  if (event.type === "PUBLIC_REVEAL" && phase === "public_signal") return "lyra_warning";
+  if (event.type === "PROOF_GENERATED" && phase === "witness_gate") return "blind_vault";
+  if (event.type === "CONTRACT_CONFIRMED" && phase === "final_proof") return "badge_claim";
+  return phase;
+};
+
+export const appendQuestEvent = (run: ShadowLedgerRunState, event: QuestEvent): ShadowLedgerRunState => {
+  const nextPhase = nextPhaseForEvent(run.phase, event);
+  const exposure = Math.max(0, Math.min(100, run.exposure + (event.exposureDelta ?? 0)));
+  const events = [...run.events, { ...event, phase: run.phase }];
+
+  return {
+    ...run,
+    phase: canTransitionQuestPhase(run.phase, nextPhase) ? nextPhase : run.phase,
+    exposure,
+    exposureTier: getExposureTier(exposure),
+    transcriptHash: createTranscriptHash(events),
+    events
+  };
+};
+
+export const replayQuestEvents = (initial: ShadowLedgerRunState, events: QuestEvent[]) => {
+  const reset: ShadowLedgerRunState = {
+    ...initial,
+    events: [],
+    transcriptHash: createTranscriptHash([])
+  };
+  return events.reduce<ShadowLedgerRunState>((run, event) => appendQuestEvent(run, event), reset);
 };
