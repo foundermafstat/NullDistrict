@@ -29,6 +29,11 @@ describe("game-server", () => {
     const world = await request(app).get("/api/world");
     expect(world.body.seed).toBe("old-road-ruins");
     expect(world.body.tiles.length).toBeGreaterThan(100);
+    expect(world.body.objects.some((object: { id: string }) => object.id === "gate-k9")).toBe(true);
+    expect(world.body.objects.some((object: { id: string }) => object.id === "xray-gate")).toBe(true);
+    expect(world.body.story.zones.map((zone: { id: string }) => zone.id)).toContain("neon-clinic");
+    expect(world.body.story.routeLocks.map((lock: { blockingObjectId: string }) => lock.blockingObjectId)).toContain("gate-k9");
+    expect(world.body.story.patrolZones[0].minExposure).toBe(20);
 
     const player = await request(app).put("/api/player/position").send({ x: 10, y: 11 });
     expect(player.body.x).toBe(10);

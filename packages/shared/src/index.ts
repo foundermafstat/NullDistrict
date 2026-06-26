@@ -4,3 +4,4 @@ export * from "./models/npc";
 export * from "./models/quest";
 export * from "./models/combat";
 export * from "./models/ui";
+export * from "./models/story";

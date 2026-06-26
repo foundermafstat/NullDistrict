@@ -8,11 +8,14 @@ import {
   type TileCoord
 } from "@nft-dnd/shared";
 import { generateWorld } from "@nft-dnd/worldgen";
+import { createShadowLedgerStoryWorld } from "./shadowLedgerStoryWorld";
 
 export type MemoryWorldState = ReturnType<typeof createMemoryWorldState>;
 
 export const createMemoryWorldState = () => {
-  const world = generateWorld("old-road-ruins", 96, 96);
+  const baseWorld = generateWorld("old-road-ruins", 96, 96);
+  const storyWorld = createShadowLedgerStoryWorld(baseWorld);
+  const world = { ...baseWorld, objects: storyWorld.objects };
   const spawn = world.spawnPoints[0];
   const player: PlayerState = {
     id: "local-hero",
@@ -54,6 +57,7 @@ export const createMemoryWorldState = () => {
 
   return {
     world,
+    story: storyWorld.story,
     player,
     quest,
     remotes,
