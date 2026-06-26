@@ -11,9 +11,10 @@ export const createWorldRouter = (state: MemoryWorldState) => {
       height: state.world.height,
       spawnPoints: state.world.spawnPoints,
       tiles: state.world.tiles,
-      objects: state.world.objects,
+      objects: state.getVisibleObjects(),
       npcs: state.world.npcs,
-      story: state.story
+      story: state.story,
+      director: state.getDirectorState()
     });
   });
 

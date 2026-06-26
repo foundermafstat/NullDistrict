@@ -120,6 +120,8 @@ export type BadgeMetadata = {
   mintedAtLedger?: number;
 };
 
+export type WitnessState = "unknown" | "protected" | "at_risk" | "disappeared";
+
 export type ContractAddresses = {
   networkPassphrase: string;
   rpcUrl: string;
@@ -174,6 +176,7 @@ export type ShadowLedgerRunState = {
   playerSeed: string;
   runCommitment: HexString;
   transcriptHash: HexString;
+  witnessState: WitnessState;
   events: QuestEvent[];
 };
 
@@ -214,8 +217,16 @@ export const createInitialShadowLedgerRun = (
   playerSeed,
   runCommitment: createRunCommitment(questId, playerSeed),
   transcriptHash: createTranscriptHash([]),
+  witnessState: "unknown",
   events: []
 });
+
+const nextWitnessState = (run: ShadowLedgerRunState, event: QuestEvent, nextExposure: number): WitnessState => {
+  if (run.phase === "witness_gate" && event.type === "PROOF_GENERATED") return "protected";
+  if (run.phase === "witness_gate" && event.type === "PUBLIC_REVEAL") return "at_risk";
+  if (run.witnessState === "at_risk" && nextExposure >= 60) return "disappeared";
+  return run.witnessState;
+};
 
 const nextPhaseForEvent = (phase: QuestPhase, event: QuestEvent): QuestPhase => {
   if (event.type === "QUEST_ACCEPTED" && phase === "intro") return "public_signal";
@@ -239,6 +250,7 @@ export const appendQuestEvent = (run: ShadowLedgerRunState, event: QuestEvent): 
     exposure,
     exposureTier: getExposureTier(exposure),
     transcriptHash: createTranscriptHash(events),
+    witnessState: nextWitnessState(run, event, exposure),
     events
   };
 };

@@ -8,6 +8,7 @@ import {
   type TileCoord
 } from "@nft-dnd/shared";
 import { generateWorld } from "@nft-dnd/worldgen";
+import { createEnemyDirectorState } from "./enemyDirector";
 import { createShadowLedgerStoryWorld } from "./shadowLedgerStoryWorld";
 
 export type MemoryWorldState = ReturnType<typeof createMemoryWorldState>;
@@ -78,6 +79,15 @@ export const createMemoryWorldState = () => {
     },
     getQuestRun() {
       return questRun;
+    },
+    getDirectorState() {
+      return createEnemyDirectorState(questRun, storyWorld.story);
+    },
+    getVisibleObjects() {
+      const director = createEnemyDirectorState(questRun, storyWorld.story);
+      return world.objects.filter((object) =>
+        object.id !== "eidolon-drone-east-market" || director.activePatrolZoneIds.includes("east-market-drone-patrol")
+      );
     },
     recordQuestEvent(event: Pick<QuestEvent, "type" | "payload" | "exposureDelta">) {
       questRun = appendQuestEvent(questRun, {

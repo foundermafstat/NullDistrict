@@ -134,6 +134,35 @@ describe("Shadow Ledger quest models", () => {
     expect(atFinalProof.exposure).toBe(50);
   });
 
+  it("derives witness consequence from witness-gate choices", () => {
+    const run = { ...createInitialShadowLedgerRun("shadow-ledger-001", "player-seed"), phase: "witness_gate" as const };
+    const protectedRun = appendQuestEvent(run, {
+      id: "event-1",
+      type: "PROOF_GENERATED",
+      phase: run.phase,
+      createdAt: 1,
+      exposureDelta: 5
+    });
+    const atRiskRun = appendQuestEvent(run, {
+      id: "event-2",
+      type: "PUBLIC_REVEAL",
+      phase: run.phase,
+      createdAt: 2,
+      exposureDelta: 40
+    });
+    const disappearedRun = appendQuestEvent(atRiskRun, {
+      id: "event-3",
+      type: "PUBLIC_REVEAL",
+      phase: atRiskRun.phase,
+      createdAt: 3,
+      exposureDelta: 20
+    });
+
+    expect(protectedRun.witnessState).toBe("protected");
+    expect(atRiskRun.witnessState).toBe("at_risk");
+    expect(disappearedRun.witnessState).toBe("disappeared");
+  });
+
   it("creates deterministic run commitments from quest and player seed", () => {
     expect(createRunCommitment("shadow-ledger-001", "seed-a")).toBe(createRunCommitment("shadow-ledger-001", "seed-a"));
     expect(createRunCommitment("shadow-ledger-001", "seed-a")).not.toBe(createRunCommitment("shadow-ledger-001", "seed-b"));

@@ -36,6 +36,7 @@ describe("game-server", () => {
     expect(world.body.story.zones.map((zone: { id: string }) => zone.id)).toContain("neon-clinic");
     expect(world.body.story.routeLocks.map((lock: { blockingObjectId: string }) => lock.blockingObjectId)).toContain("gate-k9");
     expect(world.body.story.patrolZones[0].minExposure).toBe(20);
+    expect(world.body.objects.some((object: { id: string }) => object.id === "eidolon-drone-east-market")).toBe(false);
 
     const player = await request(app).put("/api/player/position").send({ x: 10, y: 11 });
     expect(player.body.x).toBe(10);
@@ -67,5 +68,9 @@ describe("game-server", () => {
     expect(response.body.phase).toBe("lyra_warning");
     expect(response.body.exposure).toBe(20);
     expect(response.body.events.at(-1).payload.gateId).toBe("gate-k9");
+
+    const world = await request(app).get("/api/world");
+    expect(world.body.director.activePatrolZoneIds).toContain("east-market-drone-patrol");
+    expect(world.body.objects.some((object: { id: string }) => object.id === "eidolon-drone-east-market")).toBe(true);
   });
 });
