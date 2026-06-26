@@ -5,6 +5,7 @@ import type {
   SurfaceType,
   TileCoord,
   TileType,
+  VehicleDirection,
   WorldMap,
   WorldTile
 } from "@nft-dnd/shared";
@@ -174,6 +175,28 @@ const DATA_BLOCK_FOOTPRINT_ROWS: Array<[number, number, number]> = [
 const DATA_BLOCK_FOOTPRINT_OFFSETS: TileCoord[] = DATA_BLOCK_FOOTPRINT_ROWS.flatMap(([y, fromX, toX]) =>
   Array.from({ length: toX - fromX + 1 }, (_, index) => ({ x: fromX + index, y }))
 );
+const VEHICLE_DIRECTIONS: VehicleDirection[] = ["ne", "nw", "se", "sw"];
+const VEHICLE_NAMES = ["Runner", "Courier", "Ranger", "Night Coupe", "Utility Rig", "Police Interceptor"];
+const vehicleFootprintFor = (origin: TileCoord, direction: VehicleDirection): TileCoord[] => {
+  const offsets = direction === "ne" || direction === "sw"
+    ? [
+        { x: 0, y: 0 },
+        { x: 1, y: -1 },
+        { x: 2, y: -2 },
+        { x: 0, y: 1 },
+        { x: 1, y: 0 },
+        { x: 2, y: -1 }
+      ]
+    : [
+        { x: 0, y: 0 },
+        { x: -1, y: -1 },
+        { x: -2, y: -2 },
+        { x: 1, y: 0 },
+        { x: 0, y: -1 },
+        { x: -1, y: -2 }
+      ];
+  return offsets.map((offset) => ({ x: origin.x + offset.x, y: origin.y + offset.y }));
+};
 
 const hasVisibleSlopeNear = (tile: WorldTile, tileByKey: Map<string, WorldTile>, radius = 18) => {
   const counts: Record<number, number> = {};
@@ -381,7 +404,6 @@ const createObjects = (tiles: WorldTile[], spawn: TileCoord, seed: string): Inte
     const footprint = footprintOffsets?.map((offset) => ({ x: tile.x + offset.x, y: tile.y + offset.y }));
     return { ...item, x: tile.x, y: tile.y, ...(footprint ? { footprint } : {}) };
   });
-
   while (objects.length < 10) {
     const tile = nearestOpen(tiles, {
       x: Math.floor(random() * 54) + 5,
@@ -395,6 +417,39 @@ const createObjects = (tiles: WorldTile[], spawn: TileCoord, seed: string): Inte
       action: "Inspect",
       x: tile.x,
       y: tile.y
+    });
+  }
+
+  const occupied = new Set(objects.flatMap((object) => (object.footprint?.length ? object.footprint : [object]).map((coord) => `${coord.x}:${coord.y}`)));
+  const vehicleCount = 6;
+
+  for (let index = 0; index < vehicleCount; index += 1) {
+    const direction = VEHICLE_DIRECTIONS[index % VEHICLE_DIRECTIONS.length];
+    const desired = {
+      x: spawn.x + Math.floor(random() * 22) - 9,
+      y: spawn.y + Math.floor(random() * 22) - 9
+    };
+    const tile = nearestOpen(tiles, desired, (candidate) => {
+      const footprint = vehicleFootprintFor(candidate, direction);
+      return footprint.every((coord) => {
+        const footprintTile = tileByKey.get(`${coord.x}:${coord.y}`);
+        return footprintTile?.walkable && !occupied.has(`${coord.x}:${coord.y}`);
+      });
+    });
+    const footprint = vehicleFootprintFor(tile, direction);
+
+    for (const coord of footprint) occupied.add(`${coord.x}:${coord.y}`);
+    objects.push({
+      id: `vehicle-${index + 1}`,
+      kind: "vehicle",
+      label: VEHICLE_NAMES[index],
+      blocking: true,
+      action: "Inspect",
+      x: tile.x,
+      y: tile.y,
+      footprint,
+      vehicleDirection: direction,
+      vehicleVariant: index
     });
   }
 

@@ -48,8 +48,11 @@ export type InteractiveObjectKind =
   | "chest"
   | "door"
   | "building"
+  | "vehicle"
   | "resource"
   | "enemy";
+
+export type VehicleDirection = "ne" | "nw" | "se" | "sw";
 
 export type InteractiveObject = TileCoord & {
   id: string;
@@ -57,6 +60,8 @@ export type InteractiveObject = TileCoord & {
   label: string;
   blocking: boolean;
   footprint?: TileCoord[];
+  vehicleDirection?: VehicleDirection;
+  vehicleVariant?: number;
   action: "Inspect" | "Open" | "Talk" | "Attack";
   opened?: boolean;
   hp?: number;

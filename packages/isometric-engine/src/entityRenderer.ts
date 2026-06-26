@@ -18,6 +18,7 @@ const OBJECT_SPRITE_CONFIG = {
   door: { scale: 0.28, yOffset: 16, labelY: -166 },
   building: { scale: 0.7, yOffset: 8, labelY: -760, showLabel: false }
 } as const;
+const VEHICLE_SPRITE_CONFIG = { scale: 0.36, yOffset: 20 };
 const BUILDING_DEPTH_BAND_COUNT = 36;
 const BUILDING_DEPTH_BAND_BIAS = 0.5;
 type ObjectSpriteKind = keyof typeof OBJECT_SPRITE_CONFIG;
@@ -402,6 +403,18 @@ export const drawObject = (object: InteractiveObject & { elevation?: number }, e
     }
     positionObject(container, object);
     return container;
+  } else if (object.kind === "vehicle") {
+    const textures = object.vehicleDirection ? environmentSprites?.vehicles[object.vehicleDirection] : undefined;
+    const texture = textures?.[object.vehicleVariant ?? 0];
+    if (texture) {
+      const sprite = new Sprite(texture);
+      sprite.anchor.set(0.5, 1);
+      sprite.scale.set(VEHICLE_SPRITE_CONFIG.scale);
+      sprite.position.set(0, VEHICLE_SPRITE_CONFIG.yOffset);
+      container.addChild(graphic, sprite);
+      positionObject(container, object);
+      return container;
+    }
   } else if (object.kind === "chest") {
     graphic
       .roundRect(-17, -16, 34, 24, 4)

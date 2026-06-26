@@ -34,6 +34,7 @@ import {
   createEnvironmentSpritePack,
   ENVIRONMENT_OBJECT_SPRITE_SRCS,
   ENVIRONMENT_SPRITE_ATLAS_SRC,
+  VEHICLE_SPRITE_SRCS,
   type EnvironmentObjectSpriteKind,
   type EnvironmentSpritePack
 } from "./environmentSprites";
@@ -296,6 +297,9 @@ export class PixiWorld {
     const objectTextureLoads = Object.entries(ENVIRONMENT_OBJECT_SPRITE_SRCS).map(async ([kind, src]) =>
       [kind as EnvironmentObjectSpriteKind, await loadOptionalTexture(src)] as const
     );
+    const vehicleTextureLoads = Object.entries(VEHICLE_SPRITE_SRCS).map(async ([direction, src]) =>
+      [direction, await loadOptionalTexture(src)] as const
+    );
     const [
       terrainAtlas,
       environmentAtlas,
@@ -303,7 +307,8 @@ export class PixiWorld {
       heroIdleTexture,
       heroWalkTexture,
       npcSpriteConfigs,
-      objectSpriteEntries
+      objectSpriteEntries,
+      vehicleSpriteEntries
     ] = await Promise.all([
       loadOptionalTexture(TERRAIN_TILE_PACK_SRC, 6000),
       loadOptionalTexture(ENVIRONMENT_SPRITE_ATLAS_SRC),
@@ -311,12 +316,14 @@ export class PixiWorld {
       loadOptionalTexture(HERO_IDLE_SPRITE_SRC),
       loadOptionalTexture(HERO_WALK_SPRITE_SRC),
       Promise.all(npcTextureLoads),
-      Promise.all(objectTextureLoads)
+      Promise.all(objectTextureLoads),
+      Promise.all(vehicleTextureLoads)
     ]);
 
     this.terrainTextures = terrainAtlas ? createTerrainTexturePack(terrainAtlas) : undefined;
     const objectSprites = Object.fromEntries(objectSpriteEntries.filter((entry): entry is [EnvironmentObjectSpriteKind, Texture] => Boolean(entry[1])));
-    this.environmentSprites = environmentAtlas ? createEnvironmentSpritePack(environmentAtlas, campfireAtlas, objectSprites) : undefined;
+    const vehicleSprites = Object.fromEntries(vehicleSpriteEntries.filter((entry): entry is [keyof typeof VEHICLE_SPRITE_SRCS, Texture] => Boolean(entry[1])));
+    this.environmentSprites = environmentAtlas ? createEnvironmentSpritePack(environmentAtlas, campfireAtlas, objectSprites, vehicleSprites) : undefined;
     this.npcSpriteConfigs.clear();
     for (const [npcId, config] of npcSpriteConfigs) {
       this.npcSpriteConfigs.set(npcId, config);

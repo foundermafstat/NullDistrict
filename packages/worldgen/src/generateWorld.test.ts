@@ -67,6 +67,19 @@ describe("generateWorld", () => {
     expect(treeBlockers.every((tile) => !tile.walkable)).toBe(true);
   });
 
+  it("places vehicles with varied isometric directions on walkable footprints", () => {
+    const world = generateWorld("vehicles", 96, 96);
+    const vehicles = world.objects.filter((object) => object.kind === "vehicle");
+    const directions = new Set(vehicles.map((vehicle) => vehicle.vehicleDirection));
+
+    expect(vehicles.length).toBe(6);
+    expect(directions.size).toBe(4);
+    expect(vehicles.every((vehicle) => vehicle.blocking)).toBe(true);
+    expect(vehicles.every((vehicle) =>
+      vehicle.footprint?.every((coord) => world.tiles[coord.y * world.width + coord.x]?.walkable)
+    )).toBe(true);
+  });
+
   it("creates broad three-level slope bands around upland terrain", () => {
     const world = generateWorld("slopes", 96, 96);
     const landElevations = new Set(
