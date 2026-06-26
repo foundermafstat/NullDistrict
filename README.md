@@ -1,6 +1,6 @@
-# NFT-DND Pixi Prototype
+# Shadow Ledger Pixi Prototype
 
-Lightweight visual prototype for a vertical mobile isometric RPG loop.
+Lightweight visual prototype for Shadow Ledger: The Chain Is Watching.
 
 This repo intentionally excludes blockchain, wallets, databases, AI generation,
 payments, marketplace, IPFS, and production auth.

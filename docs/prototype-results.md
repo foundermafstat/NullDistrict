@@ -4,7 +4,7 @@ Date: 2026-06-25
 
 ## Result
 
-Go for the next prototype iteration. The PixiJS vertical mobile approach is viable for a visual NFT-DND world prototype, but it should not be moved into the main product yet.
+Go for the next prototype iteration. The PixiJS vertical mobile approach is viable for a visual Shadow Ledger world prototype, but it should not be moved into the main product yet.
 
 ## Architecture
 

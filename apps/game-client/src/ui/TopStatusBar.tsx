@@ -9,7 +9,7 @@ type TopStatusBarProps = {
 export const TopStatusBar = ({ player, status }: TopStatusBarProps) => (
   <header className="top-status">
     <div className="brand-mark" aria-hidden="true">✦</div>
-    <div className="brand-title">NFT-DND</div>
+    <div className="brand-title">Shadow Ledger</div>
     <div className="hp-block">
       <span>HP {player.hp}</span>
       <div className="meter"><span style={{ width: `${(player.hp / player.maxHp) * 100}%` }} /></div>

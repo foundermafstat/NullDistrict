@@ -16,7 +16,7 @@ Date: 2026-06-25
 | Desktop shell stays vertical and centered | Pass | `.mobile-shell` box: x 505, width 430 at 1440x900 |
 | Mobile shell fills viewport | Pass | 390x844 Playwright project passed |
 | Canvas renders nonblank Pixi world | Pass | `canvas[data-testid="pixi-canvas"]` visible and sized |
-| Top status bar and bottom action bar fit | Pass | Mobile screenshot shows single-line `NFT-DND` |
+| Top status bar and bottom action bar fit | Pass | Mobile screenshot shows single-line `Shadow Ledger` |
 | Quest bottom sheet opens | Pass | Playwright `Quest` flow passed |
 | Inventory bottom sheet opens | Pass | Playwright `Bag` flow passed |
 | Two browser tabs connect to WS | Pass | Both tabs reached `ONLINE` |
@@ -33,7 +33,7 @@ Date: 2026-06-25
 
 - Pixi v8 lifecycle crash during React dev remount: removed client `StrictMode` and added safe Pixi destroy.
 - Desktop shell was left-aligned: centered `#root`.
-- Mobile top bar wrapped `NFT-DND`: tightened grid and locked brand text to one line.
+- Mobile top bar wrapped old game title: tightened grid and locked brand text to one line.
 - Vitest picked Playwright specs: separated unit and e2e scripts.
 
 ## Screenshots
