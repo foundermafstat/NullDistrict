@@ -1,0 +1,103 @@
+{
+  "project": "Shadow Ledger: The Chain Is Watching",
+  "generatedWith": "built-in image_gen when asset is promoted from prompt to final",
+  "destinationPolicy": "Final project-bound assets must be copied under apps/game-client/public/assets/shadow-ledger/ and referenced from this manifest.",
+  "assets": [
+    {
+      "id": "null-district-tiles",
+      "type": "tileset",
+      "targetPath": "apps/game-client/public/assets/shadow-ledger/tiles/null-district-tiles.png",
+      "status": "prompt-ready",
+      "qa": ["consistent isometric angle", "tile boundaries clean", "readable at mobile scale"],
+      "prompt": "Use case: stylized-concept\nAsset type: isometric game tileset\nPrimary request: isometric dark cyberpunk tile set for Shadow Ledger, set in Null District\nScene/backdrop: wet asphalt streets, broken concrete, old financial infrastructure, neon reflections\nSubject: 12 readable 2.5D isometric ground tiles: asphalt, road stripe, alley floor, drain, puddle, cracked concrete, cyber cable, sidewalk edge, sewer grate, neon spill, warning stripe, old ledger plate\nStyle/medium: game-ready stylized concept art, no photorealism\nComposition/framing: square tiles, consistent isometric angle, centered, no perspective drift\nLighting/mood: rainy night, red/orange surveillance highlights and blue/violet ZK reflections\nConstraints: no text, no watermark, clean tile boundaries, readable at small size"
+    },
+    {
+      "id": "echo-sprite-concept",
+      "type": "character",
+      "targetPath": "apps/game-client/public/assets/shadow-ledger/characters/echo.png",
+      "status": "prompt-ready",
+      "qa": ["readable at 96px", "no face detail dependency", "8-direction compatible silhouette"],
+      "prompt": "Use case: stylized-concept\nAsset type: isometric player character sprite concept\nPrimary request: Echo, the Shadow Ledger ghost-runner\nSubject: slim hooded cyberpunk runner, hidden face, wrist proof device, dark coat, compact silhouette\nStyle/medium: game-ready sprite concept for 8-direction movement\nComposition/framing: top-down isometric view, full body, generous padding\nLighting/mood: cyan rim light, dark blue/black outfit, subtle wet fabric\nConstraints: no text, no watermark, readable silhouette at 96px"
+    },
+    {
+      "id": "echo-transparent-cutout-source",
+      "type": "transparent-source",
+      "targetPath": "apps/game-client/public/assets/shadow-ledger/characters/echo-cutout.png",
+      "status": "prompt-ready",
+      "qa": ["alpha channel after chroma-key removal", "transparent corners", "no green fringe"],
+      "prompt": "Use case: background-extraction\nAsset type: transparent sprite source\nPrimary request: Echo isometric player character cutout for Shadow Ledger\nScene/backdrop: perfectly flat solid #00ff00 chroma-key background for background removal\nSubject: same Echo design: hooded cyberpunk runner, wrist proof device, no visible face\nComposition/framing: full body, centered, generous padding, no crop\nConstraints: background must be one uniform #00ff00 color with no shadows, gradients, floor plane, reflections, or lighting variation; do not use #00ff00 anywhere in the subject; no cast shadow; no text; no watermark"
+    },
+    {
+      "id": "lyra-vale-portrait",
+      "type": "portrait",
+      "targetPath": "apps/game-client/public/assets/shadow-ledger/portraits/lyra-vale.png",
+      "status": "prompt-ready",
+      "qa": ["dialogue-box readable", "cyan glitch artifacts", "no fantasy armor"],
+      "prompt": "Use case: stylized-concept\nAsset type: dialogue portrait\nPrimary request: Lyra Vale, former Eidolon analyst and resistance guide\nSubject: tired intelligent woman, short asymmetrical hair, cyan glitch artifacts, sharp minimal expression\nStyle/medium: dark cyberpunk UI portrait\nComposition/framing: bust portrait, readable in dialogue box\nLighting/mood: cold monitor light, privacy resistance mood\nConstraints: no text, no watermark, no fantasy armor"
+    },
+    {
+      "id": "orin-vesk-portrait",
+      "type": "portrait",
+      "targetPath": "apps/game-client/public/assets/shadow-ledger/portraits/orin-vesk.png",
+      "status": "prompt-ready",
+      "qa": ["grounded human drama", "cybernetic eye readable", "no gore"],
+      "prompt": "Use case: stylized-concept\nAsset type: dialogue portrait\nPrimary request: Orin Vesk, older underground engineer and witness hiding in Neon Clinic\nSubject: worn face, cybernetic eye, practical clinic coat, worried but brave expression\nStyle/medium: grounded cyberpunk character portrait\nComposition/framing: bust portrait, UI dialogue framing\nLighting/mood: red medical neon and soft blue proof-device reflection\nConstraints: no text, no watermark, not heroic fantasy"
+    },
+    {
+      "id": "auditor-hologram",
+      "type": "portrait",
+      "targetPath": "apps/game-client/public/assets/shadow-ledger/portraits/auditor.png",
+      "status": "prompt-ready",
+      "qa": ["abstract AI identity", "red scanlines", "no human body"],
+      "prompt": "Use case: stylized-concept\nAsset type: antagonist UI hologram\nPrimary request: The Auditor, corporate AI surveillance antagonist for Shadow Ledger\nSubject: abstract face made from ledger lines, scan grids, transaction nodes, cold corporate geometry\nStyle/medium: dark cyberpunk UI hologram\nComposition/framing: centered face/symbol, usable as dialogue projection\nLighting/mood: red scanlines, black glass, ominous but elegant\nConstraints: no readable text, no watermark, no human body"
+    },
+    {
+      "id": "gate-k9",
+      "type": "isometric-object",
+      "targetPath": "apps/game-client/public/assets/shadow-ledger/objects/gate-k9.png",
+      "status": "prompt-ready",
+      "qa": ["fits one to two tiles", "red public terminal readable", "no text dependency"],
+      "prompt": "Use case: stylized-concept\nAsset type: isometric interactable game object\nPrimary request: Gate K-9 public access gate for Shadow Ledger\nSubject: compact cyberpunk gate with public red terminal, warning scanner, old ledger plate\nStyle/medium: 2.5D isometric game asset\nComposition/framing: three-quarter isometric, fits one to two tiles\nLighting/mood: wet metal, red surveillance glow\nConstraints: no text except optional simple glyphs, no watermark, readable silhouette"
+    },
+    {
+      "id": "xray-gate",
+      "type": "isometric-object",
+      "targetPath": "apps/game-client/public/assets/shadow-ledger/objects/xray-gate.png",
+      "status": "prompt-ready",
+      "qa": ["blue/violet proof identity", "fits two tiles", "no fantasy magic"],
+      "prompt": "Use case: stylized-concept\nAsset type: isometric interactable game object\nPrimary request: X-Ray Gate proof terminal for Shadow Ledger\nSubject: hidden blue/violet proof terminal embedded beside a city gate, cryptographic ring shape, clean glass light\nStyle/medium: 2.5D isometric game asset\nComposition/framing: three-quarter isometric, fits two tiles\nLighting/mood: blue/violet ZK glow, contrast with dark alley\nConstraints: no readable text, no watermark, no fantasy magic"
+    },
+    {
+      "id": "neon-clinic",
+      "type": "isometric-building",
+      "targetPath": "apps/game-client/public/assets/shadow-ledger/buildings/neon-clinic.png",
+      "status": "prompt-ready",
+      "qa": ["privacy symbol visible", "small map block fit", "no gore"],
+      "prompt": "Use case: stylized-concept\nAsset type: isometric building facade\nPrimary request: Neon Clinic exterior in Null District\nSubject: hidden underground clinic entrance, crossed-eye privacy symbol, rain pipes, dim medical neon\nStyle/medium: isometric cyberpunk game environment asset\nComposition/framing: facade and doorway, fits small map block\nLighting/mood: red medical neon, vulnerable but safe\nConstraints: no readable text, no watermark, no gore"
+    },
+    {
+      "id": "blind-vault",
+      "type": "isometric-object",
+      "targetPath": "apps/game-client/public/assets/shadow-ledger/objects/blind-vault.png",
+      "status": "prompt-ready",
+      "qa": ["reward remains hidden", "commitment display abstract", "small scale readable"],
+      "prompt": "Use case: stylized-concept\nAsset type: isometric interactable game object\nPrimary request: sealed blind vault for reward commitment scene\nSubject: dark metal vault with cryptographic commitment display, sealed reward container, no visible prize\nStyle/medium: 2.5D isometric game asset\nComposition/framing: centered vault, readable at small size\nLighting/mood: blue proof glow mixed with red warning reflections\nConstraints: no readable text, no watermark, reward must remain hidden"
+    },
+    {
+      "id": "eidolon-drone",
+      "type": "enemy",
+      "targetPath": "apps/game-client/public/assets/shadow-ledger/enemies/eidolon-drone.png",
+      "status": "prompt-ready",
+      "qa": ["readable at 80px", "red scanner lens", "thin scan cone emitter"],
+      "prompt": "Use case: stylized-concept\nAsset type: enemy sprite concept\nPrimary request: Eidolon surveillance drone for Shadow Ledger\nSubject: compact hovering city drone, red scanner lens, corporate shell, thin scan cone emitter\nStyle/medium: game-ready isometric enemy sprite concept\nComposition/framing: three-quarter top-down, centered, generous padding\nLighting/mood: red/orange surveillance glow, wet metal\nConstraints: no text, no watermark, readable at 80px"
+    },
+    {
+      "id": "ghost-signal-badge",
+      "type": "badge",
+      "targetPath": "apps/game-client/public/assets/shadow-ledger/badges/ghost-signal.png",
+      "status": "prompt-ready",
+      "qa": ["square icon", "no official Stellar logo", "no readable text"],
+      "prompt": "Use case: stylized-concept\nAsset type: SBT-like badge artwork\nPrimary request: Shadow Ledger Ghost Signal badge\nSubject: proof ring, ghost signal waveform, sealed witness mark, Stellar-inspired abstract star geometry without copying logos\nStyle/medium: polished digital collectible badge\nComposition/framing: square badge icon, centered\nLighting/mood: cyan/violet proof glow on black glass\nText (verbatim): none\nConstraints: no official Stellar logo, no readable text, no watermark"
+    }
+  ]
+}
