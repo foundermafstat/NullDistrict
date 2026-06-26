@@ -220,7 +220,10 @@ export const createInitialShadowLedgerRun = (
 const nextPhaseForEvent = (phase: QuestPhase, event: QuestEvent): QuestPhase => {
   if (event.type === "QUEST_ACCEPTED" && phase === "intro") return "public_signal";
   if (event.type === "PUBLIC_REVEAL" && phase === "public_signal") return "lyra_warning";
+  if (event.type === "PUBLIC_REVEAL" && phase === "witness_gate") return "blind_vault";
+  if (event.type === "PUBLIC_REVEAL" && phase === "blind_vault") return "final_proof";
   if (event.type === "PROOF_GENERATED" && phase === "witness_gate") return "blind_vault";
+  if (event.type === "PROOF_GENERATED" && phase === "blind_vault") return "final_proof";
   if (event.type === "CONTRACT_CONFIRMED" && phase === "final_proof") return "badge_claim";
   return phase;
 };

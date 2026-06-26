@@ -98,6 +98,42 @@ describe("Shadow Ledger quest models", () => {
     expect(replayQuestEvents(initial, revealed.events)).toEqual(revealed);
   });
 
+  it("moves Reveal and Prove choices through gate and vault phases", () => {
+    const run = createInitialShadowLedgerRun("shadow-ledger-001", "player-seed");
+    const atPublicSignal = appendQuestEvent(run, {
+      id: "event-1",
+      type: "QUEST_ACCEPTED",
+      phase: run.phase,
+      createdAt: 1
+    });
+    const atLyra = appendQuestEvent(atPublicSignal, {
+      id: "event-2",
+      type: "PUBLIC_REVEAL",
+      phase: atPublicSignal.phase,
+      createdAt: 2,
+      exposureDelta: 20
+    });
+    const atWitnessGate = { ...atLyra, phase: "witness_gate" as const };
+    const atVault = appendQuestEvent(atWitnessGate, {
+      id: "event-3",
+      type: "PROOF_GENERATED",
+      phase: atWitnessGate.phase,
+      createdAt: 3,
+      exposureDelta: 5
+    });
+    const atFinalProof = appendQuestEvent(atVault, {
+      id: "event-4",
+      type: "PUBLIC_REVEAL",
+      phase: atVault.phase,
+      createdAt: 4,
+      exposureDelta: 25
+    });
+
+    expect(atVault.phase).toBe("blind_vault");
+    expect(atFinalProof.phase).toBe("final_proof");
+    expect(atFinalProof.exposure).toBe(50);
+  });
+
   it("creates deterministic run commitments from quest and player seed", () => {
     expect(createRunCommitment("shadow-ledger-001", "seed-a")).toBe(createRunCommitment("shadow-ledger-001", "seed-a"));
     expect(createRunCommitment("shadow-ledger-001", "seed-a")).not.toBe(createRunCommitment("shadow-ledger-001", "seed-b"));

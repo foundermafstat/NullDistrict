@@ -31,12 +31,18 @@ import {
   wsUrl
 } from "../api/gameApi";
 import { BottomActionBar } from "../ui/BottomActionBar";
+import { ChainFeed } from "../ui/ChainFeed";
+import { ChoiceModal } from "../ui/ChoiceModal";
 import { CombatSheet } from "../ui/CombatSheet";
 import { DialogueSheet } from "../ui/DialogueSheet";
+import { ExposureMeter } from "../ui/ExposureMeter";
 import { InventorySheet } from "../ui/InventorySheet";
+import { ObjectiveTracker } from "../ui/ObjectiveTracker";
 import { ObjectSheet } from "../ui/ObjectSheet";
+import { ProofOverlay } from "../ui/ProofOverlay";
 import { QuestSheet } from "../ui/QuestSheet";
 import { TopStatusBar } from "../ui/TopStatusBar";
+import { WalletSheet } from "../ui/WalletSheet";
 import { PixiWorldView, type PixiWorldHandle } from "./PixiWorldView";
 
 const baseQuest: QuestState = {
@@ -286,6 +292,22 @@ export const GameScreen = () => {
     setActiveSheet("quest");
   };
 
+  const revealPublicData = (exposureDelta: number) => {
+    void recordQuestEvent({
+      type: "PUBLIC_REVEAL",
+      exposureDelta,
+      payload: { phase: questRun?.phase ?? "intro" }
+    });
+  };
+
+  const generateProof = () => {
+    void recordQuestEvent({
+      type: "PROOF_GENERATED",
+      exposureDelta: 5,
+      payload: { phase: questRun?.phase ?? "intro" }
+    });
+  };
+
   const openChest = () => {
     if (!selectedObject) return;
     const nextObjects = objects.map((object) =>
@@ -378,6 +400,13 @@ export const GameScreen = () => {
           onPlayerStep={updatePlayerTile}
           onStats={(stats) => setStatus((current) => ({ ...current, ...stats }))}
         />
+        <div className="story-hud">
+          <ObjectiveTracker title={activeScene.title} objective={activeScene.objective} />
+          <ExposureMeter run={questRun} />
+          <ChainFeed events={questRun?.events ?? []} />
+        </div>
+        <ChoiceModal phase={questRun?.phase ?? "intro"} onReveal={revealPublicData} onProve={generateProof} />
+        <ProofOverlay phase={questRun?.phase ?? "intro"} />
         <div className="debug-strip">
           <span>{status.selectedTile ?? "tap tile"}</span>
           <span>{questRun?.phase ?? "intro"}</span>
@@ -422,6 +451,7 @@ export const GameScreen = () => {
         />
       )}
       {activeSheet === "combat" && combat && <CombatSheet combat={combat} onAttack={attackEnemy} onClose={() => setActiveSheet(null)} />}
+      {activeSheet === "wallet" && <WalletSheet run={questRun} onClose={() => setActiveSheet(null)} />}
     </MobileShell>
   );
 };

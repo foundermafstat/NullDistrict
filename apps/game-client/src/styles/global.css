@@ -171,6 +171,128 @@ button {
   font-size: 10px;
 }
 
+.story-hud {
+  position: absolute;
+  z-index: 6;
+  top: 10px;
+  left: 10px;
+  right: 10px;
+  display: grid;
+  gap: 8px;
+  pointer-events: none;
+}
+
+.objective-tracker,
+.exposure-meter,
+.chain-feed,
+.choice-modal,
+.proof-overlay {
+  color: #f7ead0;
+  background: rgba(5, 9, 10, 0.72);
+  border: 1px solid rgba(126, 230, 255, 0.22);
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.28);
+}
+
+.objective-tracker {
+  display: grid;
+  gap: 3px;
+  padding: 8px 10px;
+}
+
+.objective-tracker strong,
+.chain-feed strong,
+.choice-modal strong,
+.proof-overlay strong {
+  color: #9eeaff;
+  font-size: 11px;
+  letter-spacing: 0;
+  text-transform: uppercase;
+}
+
+.objective-tracker span,
+.chain-feed span,
+.choice-modal span,
+.proof-overlay span {
+  color: #eadfcd;
+  font-size: 11px;
+  line-height: 1.25;
+}
+
+.exposure-meter {
+  display: grid;
+  gap: 5px;
+  padding: 7px 10px;
+}
+
+.exposure-meter__label {
+  display: flex;
+  justify-content: space-between;
+  gap: 10px;
+  color: #f8d46f;
+  font-size: 11px;
+  font-weight: 900;
+}
+
+.exposure-meter__bar {
+  height: 6px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.exposure-meter__bar span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(90deg, #61d6ff, #7de6ff);
+}
+
+.exposure-meter--traceable .exposure-meter__bar span {
+  background: linear-gradient(90deg, #ffd15d, #ff9d3f);
+}
+
+.exposure-meter--hunted .exposure-meter__bar span,
+.exposure-meter--indexed .exposure-meter__bar span {
+  background: linear-gradient(90deg, #ff624d, #c5172f);
+}
+
+.chain-feed {
+  display: grid;
+  gap: 3px;
+  padding: 8px 10px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.choice-modal,
+.proof-overlay {
+  position: absolute;
+  z-index: 12;
+  left: 18px;
+  right: 18px;
+  bottom: 18px;
+  display: grid;
+  gap: 8px;
+  padding: 10px;
+}
+
+.choice-modal button {
+  min-height: 38px;
+  color: #fff1d0;
+  background: linear-gradient(180deg, #173b45, #0d242c);
+  border: 1px solid rgba(126, 230, 255, 0.48);
+  font-size: 13px;
+  font-weight: 900;
+}
+
+.choice-modal button:first-of-type {
+  background: linear-gradient(180deg, #78352d, #4e1e1c);
+  border-color: rgba(255, 114, 86, 0.55);
+}
+
+.proof-overlay {
+  top: 42%;
+  bottom: auto;
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
 .virtual-joystick {
   position: absolute;
   z-index: 8;
@@ -449,4 +571,23 @@ button {
 
 .object-copy {
   margin-bottom: 14px !important;
+}
+
+.wallet-panel {
+  display: grid;
+  gap: 8px;
+}
+
+.wallet-panel div {
+  display: grid;
+  grid-template-columns: 120px 1fr;
+  gap: 10px;
+  padding: 9px;
+  background: rgba(126, 230, 255, 0.05);
+  border: 1px solid rgba(126, 230, 255, 0.16);
+  font-size: 13px;
+}
+
+.wallet-panel strong {
+  color: #9eeaff;
 }

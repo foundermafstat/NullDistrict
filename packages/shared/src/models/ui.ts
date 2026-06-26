@@ -4,6 +4,7 @@ export type BottomSheetKind =
   | "combat"
   | "dialogue"
   | "object"
+  | "wallet"
   | null;
 
 export type HudStatus = {
