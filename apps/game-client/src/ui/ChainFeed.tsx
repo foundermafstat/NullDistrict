@@ -6,6 +6,7 @@ type ChainFeedProps = {
 
 const feedLineFor = (event: QuestEvent) => {
   if (event.type === "PLAYER_MOVED") return `route sample ${event.payload?.x}:${event.payload?.y}`;
+  if (event.type === "SCENE_ADVANCED") return "scene advanced";
   if (event.type === "QUEST_ACCEPTED") return "run started";
   if (event.type === "PUBLIC_REVEAL") return `public reveal indexed +${event.exposureDelta ?? 0}`;
   if (event.type === "PROOF_GENERATED") return "proof generated, private inputs sealed";

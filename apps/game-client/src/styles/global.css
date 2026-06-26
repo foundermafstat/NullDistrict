@@ -288,6 +288,15 @@ button {
   border-color: rgba(255, 114, 86, 0.55);
 }
 
+.proof-overlay button {
+  min-height: 36px;
+  color: #fff1d0;
+  background: linear-gradient(180deg, #173b45, #0d242c);
+  border: 1px solid rgba(126, 230, 255, 0.48);
+  font-size: 12px;
+  font-weight: 900;
+}
+
 .proof-overlay {
   top: 42%;
   bottom: auto;

@@ -93,6 +93,30 @@ tmp-shadow-ledger-desktop.png
 tmp-shadow-ledger-mobile-fixed.png
 ```
 
+## Playable Flow Smoke
+
+Used a fresh local server on port `4175` and client with:
+
+```bash
+VITE_API_BASE=http://127.0.0.1:4175
+```
+
+Path exercised:
+
+```txt
+Accept Quest -> Reveal Key Fragment -> Lyra Continue -> Orin Continue -> Stellar Anchor Continue -> Wallet panel -> Generate ZK Proof -> Prove Commitment -> Confirm on Soroban -> Badge Continue -> Ending
+```
+
+Result:
+
+```txt
+finalPhase: ending
+walletVisible: true
+hasCredential: true
+hasBadge: true
+console/page errors: none
+```
+
 ## Stellar Testnet Smoke
 
 Created and funded a temporary testnet identity:

@@ -134,6 +134,32 @@ describe("Shadow Ledger quest models", () => {
     expect(atFinalProof.exposure).toBe(50);
   });
 
+  it("advances narrative scenes between choice gates", () => {
+    const run = { ...createInitialShadowLedgerRun("shadow-ledger-001", "player-seed"), phase: "lyra_warning" as const };
+    const clinic = appendQuestEvent(run, {
+      id: "event-1",
+      type: "SCENE_ADVANCED",
+      phase: run.phase,
+      createdAt: 1
+    });
+    const anchor = appendQuestEvent(clinic, {
+      id: "event-2",
+      type: "SCENE_ADVANCED",
+      phase: clinic.phase,
+      createdAt: 2
+    });
+    const gate = appendQuestEvent(anchor, {
+      id: "event-3",
+      type: "SCENE_ADVANCED",
+      phase: anchor.phase,
+      createdAt: 3
+    });
+
+    expect(clinic.phase).toBe("neon_clinic");
+    expect(anchor.phase).toBe("stellar_anchor");
+    expect(gate.phase).toBe("witness_gate");
+  });
+
   it("derives witness consequence from witness-gate choices", () => {
     const run = { ...createInitialShadowLedgerRun("shadow-ledger-001", "player-seed"), phase: "witness_gate" as const };
     const protectedRun = appendQuestEvent(run, {

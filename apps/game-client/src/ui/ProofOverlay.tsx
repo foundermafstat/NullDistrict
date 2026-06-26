@@ -2,9 +2,10 @@ import type { QuestPhase } from "@nft-dnd/shared";
 
 type ProofOverlayProps = {
   phase: QuestPhase;
+  onConfirm: () => void;
 };
 
-export const ProofOverlay = ({ phase }: ProofOverlayProps) => {
+export const ProofOverlay = ({ phase, onConfirm }: ProofOverlayProps) => {
   if (phase !== "final_proof" && phase !== "badge_claim") return null;
 
   return (
@@ -13,6 +14,7 @@ export const ProofOverlay = ({ phase }: ProofOverlayProps) => {
       <span>witness: sealed</span>
       <span>route: private</span>
       <span>nullifier: prepared</span>
+      {phase === "final_proof" && <button type="button" onClick={onConfirm}>Confirm on Soroban</button>}
     </section>
   );
 };

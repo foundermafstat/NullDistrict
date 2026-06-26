@@ -143,6 +143,7 @@ export type QuestPublicInputs = {
 
 export type QuestEventType =
   | "PLAYER_MOVED"
+  | "SCENE_ADVANCED"
   | "QUEST_ACCEPTED"
   | "PUBLIC_REVEAL"
   | "PROOF_GENERATED"
@@ -150,6 +151,7 @@ export type QuestEventType =
 
 export const QUEST_EVENT_TYPES: QuestEventType[] = [
   "PLAYER_MOVED",
+  "SCENE_ADVANCED",
   "QUEST_ACCEPTED",
   "PUBLIC_REVEAL",
   "PROOF_GENERATED",
@@ -230,6 +232,10 @@ const nextWitnessState = (run: ShadowLedgerRunState, event: QuestEvent, nextExpo
 
 const nextPhaseForEvent = (phase: QuestPhase, event: QuestEvent): QuestPhase => {
   if (event.type === "QUEST_ACCEPTED" && phase === "intro") return "public_signal";
+  if (event.type === "SCENE_ADVANCED" && phase === "lyra_warning") return "neon_clinic";
+  if (event.type === "SCENE_ADVANCED" && phase === "neon_clinic") return "stellar_anchor";
+  if (event.type === "SCENE_ADVANCED" && phase === "stellar_anchor") return "witness_gate";
+  if (event.type === "SCENE_ADVANCED" && phase === "badge_claim") return "ending";
   if (event.type === "PUBLIC_REVEAL" && phase === "public_signal") return "lyra_warning";
   if (event.type === "PUBLIC_REVEAL" && phase === "witness_gate") return "blind_vault";
   if (event.type === "PUBLIC_REVEAL" && phase === "blind_vault") return "final_proof";

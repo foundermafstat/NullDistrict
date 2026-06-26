@@ -69,6 +69,24 @@ const starterItem: InventoryItem = {
   description: "Increases defense by 2."
 };
 
+const witnessCredentialItem: InventoryItem = {
+  id: "witness-credential",
+  name: "Witness Credential",
+  rarity: "uncommon",
+  icon: "◇",
+  equipped: false,
+  description: "Sealed proof material from Orin Vesk."
+};
+
+const badgeItem: InventoryItem = {
+  id: "shadow-ledger-badge",
+  name: "Ghost Signal Badge",
+  rarity: "rare",
+  icon: "✦",
+  equipped: false,
+  description: "Non-transferable badge authorized by proof verification."
+};
+
 const isAdjacent = (a: TileCoord, b: TileCoord) => Math.abs(a.x - b.x) + Math.abs(a.y - b.y) === 1;
 
 type JoystickState = {
@@ -199,6 +217,8 @@ export const GameScreen = () => {
   const objectByTile = useMemo(() => new Map(objects.map((object) => [tileKey(object), object])), [objects]);
   const activeScene = getSceneForPhase(questRun?.phase ?? "intro");
   const contractStatus = getContractStatus(stellarConfig);
+  const activePhase = questRun?.phase ?? "intro";
+  const walletEnabled = QUEST_PHASES.indexOf(activePhase) >= QUEST_PHASES.indexOf("stellar_anchor");
   const sceneQuest: QuestState = {
     ...quest,
     title: activeScene.title,
@@ -291,12 +311,21 @@ export const GameScreen = () => {
     moveTo(selection.tile);
   };
 
-  const acceptQuest = async () => {
-    const serverQuest = await acceptQuestOnServer();
-    setQuest(serverQuest ?? { ...quest, status: "active" });
-    const serverRun = await loadQuestRun();
-    if (serverRun) setQuestRun(serverRun);
-    else void recordQuestEvent({ type: "QUEST_ACCEPTED" });
+  const addInventoryItem = (item: InventoryItem) => {
+    setInventory((current) => (current.some((existing) => existing.id === item.id) ? current : [item, ...current]));
+  };
+
+  const progressQuest = async () => {
+    if (activePhase === "intro") {
+      const serverQuest = await acceptQuestOnServer();
+      setQuest(serverQuest ?? { ...quest, status: "active" });
+      const serverRun = await loadQuestRun();
+      if (serverRun) setQuestRun(serverRun);
+      else void recordQuestEvent({ type: "QUEST_ACCEPTED" });
+    } else if (["lyra_warning", "neon_clinic", "stellar_anchor", "badge_claim"].includes(activePhase)) {
+      if (activePhase === "neon_clinic") addInventoryItem(witnessCredentialItem);
+      void recordQuestEvent({ type: "SCENE_ADVANCED", payload: { phase: activePhase } });
+    }
     setActiveSheet("quest");
   };
 
@@ -313,6 +342,14 @@ export const GameScreen = () => {
       type: "PROOF_GENERATED",
       exposureDelta: 5,
       payload: { phase: questRun?.phase ?? "intro" }
+    });
+  };
+
+  const confirmContract = () => {
+    addInventoryItem(badgeItem);
+    void recordQuestEvent({
+      type: "CONTRACT_CONFIRMED",
+      payload: { phase: activePhase }
     });
   };
 
@@ -421,8 +458,8 @@ export const GameScreen = () => {
           <ExposureMeter run={questRun} />
           <ChainFeed events={questRun?.events ?? []} />
         </div>
-        <ChoiceModal phase={questRun?.phase ?? "intro"} onReveal={revealPublicData} onProve={generateProof} />
-        <ProofOverlay phase={questRun?.phase ?? "intro"} />
+        <ChoiceModal phase={activePhase} onReveal={revealPublicData} onProve={generateProof} />
+        <ProofOverlay phase={activePhase} onConfirm={confirmContract} />
         <div className="debug-strip">
           <span>{status.selectedTile ?? "tap tile"}</span>
           <span>{questRun?.phase ?? "intro"}</span>
@@ -444,8 +481,8 @@ export const GameScreen = () => {
           </div>
         )}
       </section>
-      <BottomActionBar active={activeSheet} onOpen={setActiveSheet} />
-      {activeSheet === "quest" && <QuestSheet quest={sceneQuest} onAccept={acceptQuest} onClose={() => setActiveSheet(null)} />}
+      <BottomActionBar active={activeSheet} walletEnabled={walletEnabled} onOpen={setActiveSheet} />
+      {activeSheet === "quest" && <QuestSheet quest={sceneQuest} onAccept={progressQuest} onClose={() => setActiveSheet(null)} />}
       {activeSheet === "inventory" && (
         <InventorySheet items={inventory.length ? inventory : [starterItem]} onEquip={equipItem} onClose={() => setActiveSheet(null)} />
       )}
@@ -453,7 +490,7 @@ export const GameScreen = () => {
         <DialogueSheet
           npc={selectedNpc}
           onChoice={(choice) => {
-            if (choice === "accept") void acceptQuest();
+            if (choice === "accept") void progressQuest();
             if (choice === "leave") setActiveSheet(null);
           }}
           onClose={() => setActiveSheet(null)}

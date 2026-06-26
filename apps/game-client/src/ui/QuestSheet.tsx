@@ -21,7 +21,7 @@ export const QuestSheet = ({ quest, onAccept, onClose }: QuestSheetProps) => (
       <span>{quest.objective} ({quest.progress}/{quest.target})</span>
     </div>
     <button className="primary-button" type="button" onClick={onAccept}>
-      {quest.status === "active" ? "Quest Active" : "Accept Quest"}
+      {quest.status === "active" ? "Continue" : "Accept Quest"}
     </button>
   </BottomSheet>
 );
