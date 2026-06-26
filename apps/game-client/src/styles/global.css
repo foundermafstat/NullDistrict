@@ -93,10 +93,11 @@ button {
   align-self: center;
   color: #ffdf8b;
   font-family: Georgia, serif;
-  font-size: 18px;
+  font-size: 16px;
+  line-height: 1.05;
   font-weight: 800;
   letter-spacing: 0;
-  white-space: nowrap;
+  white-space: normal;
 }
 
 .hp-block,
