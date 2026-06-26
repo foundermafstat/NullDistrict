@@ -1,4 +1,4 @@
-import type { InteractiveObject, ShadowLedgerWorldStory, StoryZone, TileCoord, WorldMap, WorldTile } from "@nft-dnd/shared";
+import type { InteractiveObject, NpcState, ShadowLedgerWorldStory, StoryZone, TileCoord, WorldMap, WorldTile } from "@nft-dnd/shared";
 
 type StoryPlacement = {
   id: string;
@@ -19,7 +19,7 @@ const nearestOpen = (tiles: WorldTile[], desired: TileCoord, occupied: Set<strin
         (Math.abs(b.x - desired.x) + Math.abs(b.y - desired.y))
     )[0];
 
-export const createShadowLedgerStoryWorld = (world: WorldMap): { objects: InteractiveObject[]; story: ShadowLedgerWorldStory } => {
+export const createShadowLedgerStoryWorld = (world: WorldMap): { objects: InteractiveObject[]; npcs: NpcState[]; story: ShadowLedgerWorldStory } => {
   const spawn = world.spawnPoints[0];
   const occupied = new Set(
     world.objects.flatMap((object) => (object.footprint?.length ? object.footprint : [object]).map(tileKey))
@@ -100,8 +100,60 @@ export const createShadowLedgerStoryWorld = (world: WorldMap): { objects: Intera
     };
   };
 
+  const storyNpcs: NpcState[] = [
+    {
+      id: "city-voice-terminal",
+      name: "City Voice",
+      role: "Civic Terminal",
+      dialogue: "Welcome to Null District. All civic access is verified through public event logs. Transparency is safety.",
+      x: objectById.get("gate-k9")?.x ?? spawn.x,
+      y: (objectById.get("gate-k9")?.y ?? spawn.y) + 1,
+      choices: [
+        { id: "ask", label: "Listen", effect: "ask" },
+        { id: "leave", label: "Leave", effect: "leave" }
+      ]
+    },
+    {
+      id: "lyra-vale",
+      name: "Lyra Vale",
+      role: "Resistance Guide",
+      dialogue: "Eidolon does not break chains. It reads them. Stop revealing. Start proving.",
+      x: objectById.get("lyra-terminal")?.x ?? spawn.x,
+      y: (objectById.get("lyra-terminal")?.y ?? spawn.y) + 1,
+      choices: [
+        { id: "accept", label: "Start proving", effect: "acceptQuest" },
+        { id: "leave", label: "Leave", effect: "leave" }
+      ]
+    },
+    {
+      id: "orin-vesk",
+      name: "Orin Vesk",
+      role: "Witness",
+      dialogue: "I can be your proof. Do not make me your transaction. Take the sealed Witness Credential.",
+      x: objectById.get("orin-clinic")?.x ?? spawn.x,
+      y: (objectById.get("orin-clinic")?.y ?? spawn.y) + 1,
+      choices: [
+        { id: "accept", label: "Receive Credential", effect: "acceptQuest" },
+        { id: "leave", label: "Leave", effect: "leave" }
+      ]
+    },
+    {
+      id: "the-auditor",
+      name: "The Auditor",
+      role: "Eidolon Index",
+      dialogue: "A secret is just an unindexed transaction.",
+      x: objectById.get("final-terminal")?.x ?? spawn.x,
+      y: (objectById.get("final-terminal")?.y ?? spawn.y) + 1,
+      choices: [
+        { id: "ask", label: "Query", effect: "ask" },
+        { id: "leave", label: "Leave", effect: "leave" }
+      ]
+    }
+  ];
+
   return {
     objects: [...world.objects, ...storyObjects],
+    npcs: [...world.npcs, ...storyNpcs],
     story: {
       zones: [
         { id: "entrance", label: "Null District Entrance", x: spawn.x, y: spawn.y, radius: 6, unlockPhase: "intro" },

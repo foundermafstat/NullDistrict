@@ -15,7 +15,7 @@ export type MemoryWorldState = ReturnType<typeof createMemoryWorldState>;
 export const createMemoryWorldState = () => {
   const baseWorld = generateWorld("old-road-ruins", 96, 96);
   const storyWorld = createShadowLedgerStoryWorld(baseWorld);
-  const world = { ...baseWorld, objects: storyWorld.objects };
+  const world = { ...baseWorld, objects: storyWorld.objects, npcs: storyWorld.npcs };
   const spawn = world.spawnPoints[0];
   const player: PlayerState = {
     id: "local-hero",
@@ -28,14 +28,14 @@ export const createMemoryWorldState = () => {
     direction: "south"
   };
   const quest: QuestState = {
-    id: "clear-the-road",
-    title: "Clear the Old Road",
-    giver: "Old Mason",
-    description: "The old road to the ruins is unsafe. Clear the goblins and secure the camp path.",
-    objective: "Defeat the goblins",
+    id: "shadow-ledger-001",
+    title: "Shadow Ledger",
+    giver: "City Voice",
+    description: "Reach Gate K-9 and discover why public blockchain events can become route intelligence.",
+    objective: "Reach Gate K-9",
     status: "available",
     progress: 0,
-    target: 3
+    target: 10
   };
   let questRun = createInitialShadowLedgerRun("shadow-ledger-001", `${player.id}:${world.seed}`);
   const remotes = new Map<string, RemotePlayerState>();

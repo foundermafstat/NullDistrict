@@ -31,6 +31,8 @@ describe("game-server", () => {
     expect(world.body.tiles.length).toBeGreaterThan(100);
     expect(world.body.objects.some((object: { id: string }) => object.id === "gate-k9")).toBe(true);
     expect(world.body.objects.some((object: { id: string }) => object.id === "xray-gate")).toBe(true);
+    expect(world.body.npcs.some((npc: { id: string }) => npc.id === "lyra-vale")).toBe(true);
+    expect(world.body.npcs.some((npc: { id: string }) => npc.id === "orin-vesk")).toBe(true);
     expect(world.body.story.zones.map((zone: { id: string }) => zone.id)).toContain("neon-clinic");
     expect(world.body.story.routeLocks.map((lock: { blockingObjectId: string }) => lock.blockingObjectId)).toContain("gate-k9");
     expect(world.body.story.patrolZones[0].minExposure).toBe(20);

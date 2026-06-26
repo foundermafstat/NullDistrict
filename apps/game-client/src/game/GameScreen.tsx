@@ -19,7 +19,7 @@ import type {
   TileCoord,
   WorldMap
 } from "@nft-dnd/shared";
-import { appendQuestEvent, createInitialShadowLedgerRun, tileKey } from "@nft-dnd/shared";
+import { appendQuestEvent, createInitialShadowLedgerRun, getSceneForPhase, QUEST_PHASES, tileKey } from "@nft-dnd/shared";
 import { useEffect, useMemo, useRef, useState, type PointerEvent as ReactPointerEvent } from "react";
 import {
   acceptQuestOnServer,
@@ -40,14 +40,14 @@ import { TopStatusBar } from "../ui/TopStatusBar";
 import { PixiWorldView, type PixiWorldHandle } from "./PixiWorldView";
 
 const baseQuest: QuestState = {
-  id: "clear-the-road",
-  title: "Clear the Old Road",
-  giver: "Old Mason",
-  description: "The old road to the ruins is unsafe. The goblins have taken over the path.",
-  objective: "Defeat the goblins",
+  id: "shadow-ledger-001",
+  title: "Shadow Ledger",
+  giver: "City Voice",
+  description: "Reach Gate K-9 and discover why public blockchain events can become route intelligence.",
+  objective: "Reach Gate K-9",
   status: "available",
   progress: 0,
-  target: 3
+  target: 10
 };
 
 const starterItem: InventoryItem = {
@@ -184,6 +184,16 @@ export const GameScreen = () => {
   }, [player?.id]);
 
   const objectByTile = useMemo(() => new Map(objects.map((object) => [tileKey(object), object])), [objects]);
+  const activeScene = getSceneForPhase(questRun?.phase ?? "intro");
+  const sceneQuest: QuestState = {
+    ...quest,
+    title: activeScene.title,
+    giver: activeScene.speaker,
+    description: activeScene.summary,
+    objective: activeScene.objective,
+    progress: QUEST_PHASES.indexOf(activeScene.phase) + 1,
+    target: QUEST_PHASES.length
+  };
 
   const updatePlayerTile = (tile: TileCoord) => {
     setPlayer((current) => {
@@ -390,7 +400,7 @@ export const GameScreen = () => {
         )}
       </section>
       <BottomActionBar active={activeSheet} onOpen={setActiveSheet} />
-      {activeSheet === "quest" && <QuestSheet quest={quest} onAccept={acceptQuest} onClose={() => setActiveSheet(null)} />}
+      {activeSheet === "quest" && <QuestSheet quest={sceneQuest} onAccept={acceptQuest} onClose={() => setActiveSheet(null)} />}
       {activeSheet === "inventory" && (
         <InventorySheet items={inventory.length ? inventory : [starterItem]} onEquip={equipItem} onClose={() => setActiveSheet(null)} />
       )}
